@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Rasoii & Dakshinam Cafe — Cloud Accounts Ledger</title>
+  <style>
+    :root {
+      --bg:#070b14; --surface:linear-gradient(145deg,#131b2e,#0d1322); --surface-alt:#0b101d;
+      --sidebar:#0a0f1c; --primary:#f97316; --primary-glow:rgba(249,115,22,.28);
+      --text:#f3f4f6; --text-muted:#9ca3af; --border:rgba(255,255,255,.09);
+      --highlight:inset 0 1px 0 rgba(255,255,255,.08);
+      --shadow-3d:0 14px 30px -10px rgba(0,0,0,.78),0 4px 10px -2px rgba(0,0,0,.5);
+      --success:#34d399; --success-bg:rgba(16,185,129,.15);
+      --danger:#fb7185; --danger-bg:rgba(244,63,94,.16);
+      --info:#38bdf8; --info-bg:rgba(56,189,248,.15); --radius:14px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at 20% 20%,rgba(249,115,22,.14),transparent 40%),#070b14; }
+    .login-card { width:100%; max-width:410px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-3d),var(--highlight); border-radius:16px; padding:28px; }
+    .login-card h1 { font-size:24px; font-weight:800; color:#fb923c; margin-bottom:4px; }
+    .app-shell { display:none; min-height:100vh; }
+    .sidebar { width:255px; background:var(--sidebar); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:18px 14px; position:fixed; top:0; bottom:0; left:0; z-index:20; }
+    .brand { padding:4px 6px 14px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+    .brand h1 { font-size:21px; font-weight:800; color:#fb923c; }
+    .brand p { font-size:11px; color:var(--text-muted); margin-top:2px; word-break:break-all; }
+    .outlet-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#070a12; padding:4px; border-radius:10px; border:1px solid var(--border); margin-top:10px; }
+    .outlet-btn { border:none; background:transparent; color:#9ca3af; font-size:11.5px; font-weight:700; padding:8px 6px; border-radius:7px; cursor:pointer; text-align:center; }
+    .outlet-btn.active { background:#ea580c; color:#fff; }
+    .nav-btn { display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; border:1px solid transparent; background:transparent; color:#cbd5e1; font-size:13.5px; font-weight:500; border-radius:10px; cursor:pointer; text-align:left; margin-bottom:6px; }
+    .nav-btn:hover { background:rgba(255,255,255,.05); }
+    .nav-btn.active { background:linear-gradient(135deg,#f97316,#c2410c); color:#fff; font-weight:600; box-shadow:0 6px 18px var(--primary-glow); }
+    .sidebar-footer { margin-top:auto; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
+    .btn-ghost-dark { background:#141c2e; color:#e2e8f0; border:1px solid var(--border); padding:8px 12px; border-radius:8px; font-size:12px; cursor:pointer; text-align:center; }
+    .main { margin-left:255px; flex:1; padding:22px 26px; max-width:calc(100% - 255px); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+    .topbar h2 { font-size:21px; font-weight:700; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .outlet-pill { font-size:12px; padding:4px 10px; border-radius:20px; background:rgba(249,115,22,.16); color:#fb923c; border:1px solid rgba(249,115,22,.35); font-weight:700; }
+    .sync-pill { font-size:11px; padding:4px 10px; border-radius:20px; background:var(--success-bg); color:var(--success); border:1px solid rgba(52,211,153,.3); font-weight:700; }
+    .topbar-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .btn { padding:9px 14px; border-radius:9px; border:1px solid transparent; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0; }
+    .btn-primary { background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; box-shadow:0 6px 16px var(--primary-glow); }
+    .btn-danger { background:#e11d48; color:#fff; }
+    .btn-outline { background:#141c2f; color:var(--text); border:1px solid var(--border); }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:7px; }
+    .btn-icon { padding:5px 8px; border-radius:6px; font-size:12px; border:1px solid var(--border); background:#161f33; color:#e5e7eb; cursor:pointer; }
+    .btn-icon.del:hover { background:var(--danger-bg); color:var(--danger); }
+    .btn-icon.edit:hover { background:var(--info-bg); color:var(--info); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:22px; }
+    .kpi-card { background:var(--surface); padding:18px 20px; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow-3d),var(--highlight); }
+    .kpi-label { font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase; }
+    .kpi-value { font-size:24px; font-weight:800; margin-top:6px; }
+    .kpi-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
+    .text-danger { color:var(--danger); } .text-success { color:var(--success); } .text-primary { color:#fb923c; } .text-info { color:var(--info); }
+    .grid-3 { display:grid; grid-template-columns:minmax(380px,1.35fr) .9fr 1.15fr; gap:18px; align-items:start; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+    .card { background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow-3d),var(--highlight); border:1px solid var(--border); padding:18px; }
+    .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px; }
+    .card-title { font-size:15.5px; font-weight:700; color:#f8fafc; }
+    .entry-tabs { display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface-alt); padding:4px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px; gap:4px; }
+    .entry-tab { border:none; background:transparent; padding:8px 6px; border-radius:7px; font-size:12px; font-weight:600; color:var(--text-muted); cursor:pointer; }
+    .entry-tab.active { background:#1f2937; color:#fff; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .form-group { margin-bottom:12px; }
+    label { display:block; font-size:11.5px; font-weight:600; color:#cbd5e1; margin-bottom:5px; }
+    input,select { width:100%; padding:9px 11px; border:1px solid rgba(255,255,255,.12); border-radius:8px; font-size:13px; background:#090e1a; color:var(--text); }
+    select option,select optgroup { background:#0f172a; color:#f3f4f6; }
+    .hint-box { background:rgba(249,115,22,.08); border-left:3px solid var(--primary); padding:8px 11px; font-size:11.5px; color:#fdba74; margin-bottom:13px; border-radius:0 8px 8px 0; }
+    .quick-chips-wrap { margin-bottom:12px; background:rgba(9,14,26,.55); border:1px solid var(--border); padding:10px; border-radius:10px; }
+    .quick-chips-label { font-size:11px; color:var(--text-muted); margin-bottom:6px; }
+    .quick-chips { display:flex; flex-wrap:wrap; gap:6px; max-height:110px; overflow-y:auto; margin-top:8px; }
+    .q-chip { background:#131c31; border:1px solid rgba(255,255,255,.12); color:#e2e8f0; padding:4px 9px; border-radius:20px; font-size:11.5px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .q-chip:hover { border-color:var(--primary); background:rgba(249,115,22,.15); }
+    .q-chip .rate-pill { color:#38bdf8; font-size:10.5px; font-weight:700; }
+    .items-box { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+    .item-card { background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:10px; }
+    .item-card-top { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+    .item-card-top select { flex:1; }
+    .item-card-calc { display:grid; grid-template-columns:1fr 1fr 1.1fr; gap:8px; }
+    .mini-lbl { display:block; font-size:10.5px; color:var(--text-muted); margin-bottom:3px; font-weight:600; }
+    .rate-input { color:var(--info); font-weight:600; } .amt-input { color:#fb923c; font-weight:700; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th { text-align:left; padding:10px; background:rgba(9,14,26,.7); color:var(--text-muted); font-size:10.5px; font-weight:700; text-transform:uppercase; border-bottom:1px solid var(--border); }
+    td { padding:10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:20px; font-size:10.5px; font-weight:600; }
+    .badge-credit { background:var(--danger-bg); color:var(--danger); }
+    .badge-payment { background:var(--success-bg); color:var(--success); }
+    .badge-cash { background:var(--info-bg); color:var(--info); }
+    .ledger-layout { display:grid; grid-template-columns:290px 1fr; gap:18px; align-items:start; }
+    .vendor-list { max-height:70vh; overflow-y:auto; }
+    .vendor-item { padding:11px 12px; border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+    .vendor-item.active { border-color:var(--primary); background:rgba(249,115,22,.14); }
+    .vendor-name { font-weight:600; font-size:13.5px; } .vendor-cat { font-size:11px; color:var(--text-muted); }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; z-index:60; padding:16px; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#111827; border:1px solid var(--border); width:100%; max-width:560px; max-height:90vh; overflow-y:auto; border-radius:14px; padding:22px; }
+    .toast-wrap { position:fixed; bottom:20px; right:20px; z-index:100; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+    .toast { background:#162238; color:#fff; border:1px solid rgba(255,255,255,.14); border-left:4px solid var(--success); padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600; }
+    .toast.error { border-left-color:var(--danger); }
+    .view { display:none; } .view.active { display:block; }
+    .empty-state { text-align:center; padding:28px 14px; color:var(--text-muted); font-size:13px; }
+    .warn-box { display:none; background:rgba(244,63,94,.16); border:1px solid rgba(244,63,94,.4); color:#fda4af; padding:10px 14px; border-radius:8px; font-size:12px; margin-bottom:14px; }
+    @media(max-width:1340px){ .grid-3{ grid-template-columns:1.15fr 1fr; } }
+    @media(max-width:920px){
+      .sidebar{ width:100%; position:relative; flex-direction:row; flex-wrap:wrap; padding:12px; }
+      .brand{ border-bottom:none; margin-bottom:8px; padding:0; width:100%; }
+      .nav-btn{ width:auto; padding:8px 10px; font-size:12.5px; } .sidebar-footer{ display:none; }
+      .main{ margin-left:0; max-width:100%; padding:14px; }
+      .grid-3,.grid-2,.ledger-layout{ grid-template-columns:1fr; } .app-shell{ flex-direction:column; }
+    }
+    @media print { .sidebar,.no-print,.toast-wrap,.login-wrap{display:none!important} .main{margin-left:0;max-width:100%;padding:0} body{background:#fff;color:#000} .card{background:#fff;color:#000;border:1px solid #ccc} th,td{color:#000;border-color:#ddd} }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <div id="err-banner" class="warn-box no-print" style="margin:12px;"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <h1>The Rasoii & Dakshinam</h1>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:18px;">Cloud Accounts & Expense Ledger — Sign in to sync live</p>
+      <div id="login-err" class="warn-box"></div>
+      <div id="login-ok" class="warn-box" style="background:var(--success-bg);border-color:rgba(52,211,153,.4);color:var(--success);"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="owner@therasoii.com" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="Enter password" required /></div>
+        <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px;margin-top:6px;">Sign In to Live Dashboard</button>
+      </form>
+      <div style="margin-top:12px;text-align:right;">
+        <button type="button" onclick="handleResetPass()" style="background:none;border:none;color:#fb923c;font-size:12px;cursor:pointer;text-decoration:underline;">Forgot / Reset Password?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 id="brand-title">The Rasoii</h1>
+        <p id="user-email-lbl">Cloud Synced</p>
+        <div class="outlet-switch">
+          <button type="button" id="out-btn-rasoii" class="outlet-btn active" onclick="switchOutlet('rasoii')">The Rasoii</button>
+          <button type="button" id="out-btn-dakshinam" class="outlet-btn" onclick="switchOutlet('dakshinam')">Dakshinam Cafe</button>
+        </div>
+      </div>
+      <button type="button" class="nav-btn active" onclick="switchView('dashboard',this)">📊 Dashboard & Entry</button>
+      <button type="button" class="nav-btn" onclick="switchView('items',this)">🥛 Item Usage (Monthly)</button>
+      <button type="button" class="nav-btn" onclick="switchView('ledger',this)">📒 Vendor Ledger</button>
+      <button type="button" class="nav-btn" onclick="switchView('daybook',this)">🧾 Day Book</button>
+      <button type="button" class="nav-btn" onclick="switchView('masters',this)">⚙️ Vendors & Items</button>
+      <div class="sidebar-footer">
+        <button type="button" class="btn-ghost-dark" onclick="exportCSV()">⬇️ Export Excel (CSV)</button>
+        <button type="button" class="btn-ghost-dark" onclick="backupJSON()">💾 Backup All Data (JSON)</button>
+        <label class="btn-ghost-dark" style="cursor:pointer;">📂 Restore Backup<input type="file" accept=".json" style="display:none" onchange="restoreJSON(event)" /></label>
+        <button type="button" class="btn-ghost-dark" style="color:#fb7185;" onclick="handleLogout()">🚪 Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar no-print">
+        <div>
+          <h2><span id="page-title">Dashboard & Daily Entry</span> <span class="outlet-pill" id="active-outlet-pill">The Rasoii</span> <span class="sync-pill" id="sync-pill">🟢 Cloud Live</span></h2>
+          <span style="font-size:12px;color:var(--text-muted);" id="today-date"></span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openItemModal()">+ New Item</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openVendorModal()">+ New Vendor / Due</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="backupJSON()">💾 Backup</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Payable (Balance Due)</div><div class="kpi-value text-danger" id="kpi-payable">₹0.00</div><div class="kpi-sub" id="kpi-payable-sub">0 vendors pending</div></div>
+          <div class="kpi-card"><div class="kpi-label">This Month Expenses</div><div class="kpi-value text-primary" id="kpi-month-exp">₹0.00</div><div class="kpi-sub" id="kpi-month-vs-last">Last Month: ₹0.00</div></div>
+          <div class="kpi-card"><div class="kpi-label">This Month Paid Out</div><div class="kpi-value text-success" id="kpi-month-paid">₹0.00</div><div class="kpi-sub">Vendor Payments + Cash</div></div>
+          <div class="kpi-card"><div class="kpi-label">Today's Total Expense</div><div class="kpi-value text-info" id="kpi-today">₹0.00</div><div class="kpi-sub">Credit Bills + Direct Cash</div></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><div class="card-title">New Bill / Payment Entry</div></div>
+            <div class="entry-tabs">
+              <button type="button" class="entry-tab active" onclick="setEntryMode('credit_purchase',this)">📦 Credit Bill</button>
+              <button type="button" class="entry-tab" onclick="setEntryMode('vendor_payment',this)">💸 Pay Vendor</button>
+              <button type="button" class="entry-tab" onclick="setEntryMode('direct_expense',this)">⚡ Direct Cash</button>
+            </div>
+            <div class="hint-box" id="entry-hint"><b>Auto Formula:</b> Enter <b>Qty + Amount</b> to find <b>1-Unit Rate</b>, or <b>Qty + Rate</b> to get <b>Amount</b>.</div>
+            <form id="entry-form" onsubmit="saveTransaction(event)">
+              <div class="form-row">
+                <div><label>Date</label><input type="date" id="tx-date" required /></div>
+                <div id="wrap-billno"><label>Bill / Invoice No.</label><input type="text" id="tx-billno" placeholder="e.g. INV-104" /></div>
+                <div id="wrap-paymode" style="display:none;"><label>Payment Mode</label><select id="tx-paymode"><option value="Cash">Cash</option><option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer</option><option value="Cheque">Cheque</option></select></div>
+              </div>
+              <div class="form-group" id="group-vendor">
+                <label>Vendor / Party <span id="vendor-due-badge" style="color:var(--danger);font-weight:700;"></span></label>
+                <div style="display:flex;gap:6px;">
+                  <select id="tx-vendor" onchange="onVendorChange()"></select>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openSelectedVendorDue()" title="Update Previous Due">✏️ Old Due</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openVendorModal()">+ New</button>
+                </div>
+              </div>
+              <div id="group-items">
+                <div class="quick-chips-wrap" id="vendor-chips-wrap">
+                  <div class="quick-chips-label"><span id="quick-chips-title">Quick Pick Items:</span></div>
+                  <input type="text" id="quick-item-search" placeholder="🔍 Search item (milk, paneer, fries, oil...)" oninput="renderVendorQuickChips()" style="padding:7px 10px;font-size:12px;" />
+                  <div class="quick-chips" id="vendor-quick-chips"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <label style="margin:0;">Items Breakdown</label>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openItemModal(null,true)">+ New Item</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addEntryItemRow('entry-items-container',false)">+ Add Row</button>
+                  </div>
+                </div>
+                <div class="items-box" id="entry-items-container"></div>
+              </div>
+              <div class="form-row">
+                <div><label>Total Bill Amount (₹)</label><input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required /></div>
+                <div><label>Notes</label><input type="text" id="tx-notes" placeholder="Optional note..." /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px;">Save Entry to Cloud</button>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Pending Vendor Payables</div><button type="button" class="btn btn-outline btn-sm" onclick="switchView('ledger',document.querySelectorAll('.nav-btn')[2])">Ledger →</button></div>
+              <div id="top-payables-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🥛 Top Items (Last vs Now)</div><button type="button" class="btn btn-outline btn-sm" onclick="switchView('items',document.querySelectorAll('.nav-btn')[1])">All →</button></div>
+              <div id="mini-item-compare"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Entries (Edit / Delete)</div><button type="button" class="btn btn-outline btn-sm" onclick="switchView('daybook',document.querySelectorAll('.nav-btn')[3])">All →</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Party / Items</th><th class="num">Amount</th><th style="text-align:right;">Action</th></tr></thead><tbody id="recent-tx-body"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-items" class="view">
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+            <div><div class="card-title">Item-wise Monthly Usage & Rate Comparison</div><div style="font-size:12px;color:var(--text-muted);" id="item-compare-subtitle">Comparing Selected Month vs Previous Month</div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="item-rep-search" placeholder="Search item..." oninput="renderItemReport()" style="width:190px;" />
+              <select id="item-rep-cat" onchange="renderItemReport()" style="width:150px;"><option value="all">All Categories</option><option value="Grocery">Grocery</option><option value="Dairy">Dairy</option><option value="Vegetable">Vegetable</option><option value="Water">Water</option><option value="Non veg">Non veg</option><option value="Packing">Packing</option><option value="Gas">Gas</option><option value="Electricity">Electricity</option><option value="Fuel">Fuel</option></select>
+              <select id="item-rep-month" onchange="renderItemReport()" style="width:155px;"></select>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Item Name</th><th>Category</th><th class="num" id="th-last-qty">Last Qty</th><th class="num" id="th-last-amt">Last Spend</th><th class="num" id="th-cur-qty">This Qty</th><th class="num" id="th-cur-amt">This Spend</th><th class="num">Avg Rate</th><th class="num">Spend Diff</th></tr></thead><tbody id="item-report-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-ledger" class="view">
+        <div class="ledger-layout">
+          <div class="card no-print">
+            <div class="card-header"><div class="card-title">Vendors (Parties)</div><button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()">+ Add</button></div>
+            <input type="text" id="vendor-search" placeholder="Search vendor..." oninput="renderVendorList()" style="margin-bottom:12px;" />
+            <div class="vendor-list" id="vendor-list"></div>
+          </div>
+          <div class="card" id="vendor-statement-card"><div class="empty-state">Select a vendor from the left panel to view their account ledger.</div></div>
+        </div>
+      </section>
+
+      <section id="view-daybook" class="view">
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+            <div class="card-title">Complete Day Book</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="filter-search" placeholder="Search item, vendor, bill..." oninput="renderDayBook()" style="width:190px;" />
+              <select id="filter-type" onchange="renderDayBook()" style="width:150px;"><option value="all">All Types</option><option value="credit_purchase">Credit Bills</option><option value="vendor_payment">Vendor Payments</option><option value="direct_expense">Direct Cash</option></select>
+              <select id="filter-month" onchange="renderDayBook()" style="width:155px;"></select>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Vendor</th><th>Items Breakdown</th><th>Bill / Mode</th><th class="num">Amount</th><th class="no-print" style="text-align:right;">Actions</th></tr></thead><tbody id="daybook-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-masters" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Manage Vendors & Previous Dues</div><button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()">+ Add Vendor</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Vendor Name</th><th>Category</th><th class="num">Previous Due</th><th style="text-align:right;">Edit / Del</th></tr></thead><tbody id="master-vendors-body"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+              <div class="card-title">Manage Items (<span id="master-item-count">0</span>)</div>
+              <div style="display:flex;gap:8px;"><input type="text" id="master-item-search" placeholder="Filter items..." oninput="renderMasters()" style="width:140px;padding:6px 9px;font-size:12px;" /><button type="button" class="btn btn-primary btn-sm" onclick="openItemModal()">+ Add Item</button></div>
+            </div>
+            <div class="table-wrap" style="max-height:65vh;overflow-y:auto;"><table><thead><tr><th>Item Name</th><th>Category</th><th>Unit</th><th style="text-align:right;">Edit / Del</th></tr></thead><tbody id="master-items-body"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="vendor-modal"><div class="modal" style="max-width:430px;">
+    <div class="card-header"><div class="card-title" id="vendor-modal-title">Add New Vendor</div><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('vendor-modal')">✕</button></div>
+    <form onsubmit="saveVendor(event)"><input type="hidden" id="v-id" />
+      <div class="form-group"><label>Vendor / Shop Name *</label><input type="text" id="v-name" required /></div>
+      <div class="form-row">
+        <div><label>Default Category</label><select id="v-cat"><option value="Grocery">Grocery</option><option value="Dairy">Dairy</option><option value="Vegetable">Vegetable</option><option value="Water">Water</option><option value="Non veg">Non veg</option><option value="Packing">Packing</option><option value="Gas">Gas</option><option value="Electricity">Electricity</option><option value="Fuel">Fuel</option></select></div>
+        <div><label>Phone Number</label><input type="text" id="v-phone" placeholder="Optional" /></div>
+      </div>
+      <div class="form-group"><label>Previous Due / Opening Balance (₹)</label><input type="number" id="v-opening" step="0.01" min="0" placeholder="0.00" /></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;"><button type="button" class="btn btn-outline" onclick="closeModal('vendor-modal')">Cancel</button><button type="submit" class="btn btn-primary">Save Vendor</button></div>
+    </form>
+  </div></div>
+
+  <div class="modal-backdrop" id="item-modal"><div class="modal" style="max-width:420px;">
+    <div class="card-header"><div class="card-title" id="item-modal-title">Add New Item</div><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('item-modal')">✕</button></div>
+    <form onsubmit="saveItemMaster(event)"><input type="hidden" id="im-id" />
+      <div class="form-group"><label>Item Name *</label><input type="text" id="im-name" required /></div>
+      <div class="form-row">
+        <div><label>Category *</label><select id="im-cat"><option value="Grocery">Grocery</option><option value="Dairy">Dairy</option><option value="Vegetable">Vegetable</option><option value="Water">Water</option><option value="Non veg">Non veg</option><option value="Packing">Packing</option><option value="Gas">Gas</option><option value="Electricity">Electricity</option><option value="Fuel">Fuel</option></select></div>
+        <div><label>Unit *</label><select id="im-unit"><option value="kg">kg</option><option value="gm">gm</option><option value="pethi">pethi</option><option value="bora">bora</option><option value="L">L</option><option value="jar">jar</option><option value="pcs">pcs</option><option value="pkt">pkt</option><option value="pata">pata</option><option value="bottle">bottle</option><option value="tin">tin</option><option value="cyl">cyl</option><option value="tray">tray</option><option value="unit">unit</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;"><button type="button" class="btn btn-outline" onclick="closeModal('item-modal')">Cancel</button><button type="submit" class="btn btn-primary">Save Item</button></div>
+    </form>
+  </div></div>
+
+  <div class="modal-backdrop" id="edit-tx-modal"><div class="modal">
+    <div class="card-header"><div class="card-title">Edit Entry</div><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('edit-tx-modal')">✕</button></div>
+    <form onsubmit="updateTransaction(event)"><input type="hidden" id="etx-id" /><input type="hidden" id="etx-type" />
+      <div class="form-row">
+        <div><label>Date</label><input type="date" id="etx-date" required /></div>
+        <div id="etx-wrap-bill"><label>Bill No.</label><input type="text" id="etx-billno" /></div>
+        <div id="etx-wrap-pay"><label>Payment Mode</label><select id="etx-paymode"><option value="Cash">Cash</option><option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer</option><option value="Cheque">Cheque</option></select></div>
+      </div>
+      <div class="form-group" id="etx-wrap-vendor"><label>Vendor</label><select id="etx-vendor"></select></div>
+      <div id="etx-wrap-items"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><label style="margin:0;">Items in Entry</label><button type="button" class="btn btn-outline btn-sm" onclick="addEntryItemRow('edit-items-container',true)">+ Add Row</button></div><div class="items-box" id="edit-items-container"></div></div>
+      <div class="form-row"><div><label>Total Amount (₹)</label><input type="number" id="etx-amount" step="0.01" min="0.01" required /></div><div><label>Notes</label><input type="text" id="etx-notes" /></div></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;"><button type="button" class="btn btn-outline" onclick="closeModal('edit-tx-modal')">Cancel</button><button type="submit" class="btn btn-primary">Update Entry</button></div>
+    </form>
+  </div></div>
+
+  <div class="modal-backdrop" id="confirm-modal"><div class="modal" style="max-width:390px;">
+    <div class="card-header"><div class="card-title" id="confirm-title">Confirm Action</div></div>
+    <p id="confirm-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.5;margin-bottom:18px;"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-outline" onclick="closeConfirm(false)">Cancel</button><button type="button" class="btn btn-danger" id="confirm-ok-btn" onclick="closeConfirm(true)">Confirm</button></div>
+  </div></div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    window.onerror = function(msg, src, line) {
+      var b = document.getElementById('err-banner');
+      if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg + ' (Line ' + line + ')'; }
+    };
+
+    var FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBelX3YIgYGAA-lZ-owDUuLLDh72u5aaOg",
+      authDomain: "the-rasoii.firebaseapp.com",
+      projectId: "the-rasoii",
+      storageBucket: "the-rasoii.firebasestorage.app",
+      messagingSenderId: "175915042287",
+      appId: "1:175915042287:web:905d1b18494d7adb72621a"
+    };
+
+    var LOCAL_BACKUP_KEY = 'the_rasoii_multi_v1';
+    var CATEGORIES = ['Grocery','Dairy','Vegetable','Water','Non veg','Packing','Gas','Electricity','Fuel'];
+    var confirmCallback = null, quickAddTargetFromForm = false;
+    var db = null, auth = null, unsubs = [], cloudReady = false;
+
+    function groceryItemsList() {
+      var gRaw = [
+        'Oil|pethi','Biriyani Rice|bora','Maida|kg','Atta|bora','Staff Rice|bora','Gota Jeera|kg','Gota Dhaniya|kg',
+        'Haldi Powder|kg','Mirchi Powder|kg','Kitchen King|kg','Kashmiri Mirch Powder|pcs','Chat Masala|gm','Kala Namak|kg',
+        'Gota Mirchi|kg','TATA Namak|bora','Mustard Oil (Bottle)|kg','Soap|kg','Kaju|kg','Magaj|kg','Rose Water|pethi',
+        'Kewra Water|pethi','Rai Sarso|kg','White Til|gm','Kalonji|gm','Kismish|gm','Kala Miri|gm','Dal Chini|kg',
+        'White Pepper|kg','Green Elaichi|gm','Bara Elaichi|gm','Laung|gm','Javitri|gm','Jaifal|gm','Tej Patta|gm',
+        'Peanut|kg','Star Phool|gm','Shahi Jeera|gm','Hing|gm','Red Chilli Sauce|kg','Tomato Ketchup|kg','Vinegar|pcs',
+        'Green Chilli Sauce|pkt','Ajinomoto|kg','Cornflour|kg','Besan|kg','Surf|bora','Tarwala Jali|pata','Sponge Jali|pcs',
+        'Moong Dal|kg','Masoor Dal|kg','Arhar Dal|kg','Kala Dal|kg','Rajma|kg','Sugar|kg','Chai Patti|kg','Baking Powder|kg',
+        'Orange Red Colour|pcs','Lemon Yellow Colour|pcs','Green Colour|pcs','Soya Bean|kg','Honey|kg'
+      ];
+      return gRaw.map(function(s) { var p = s.split('|'); return { id:'i_g_'+p[0].toLowerCase().replace(/[^a-z0-9]+/g,'_'), name:p[0], category:'Grocery', unit:p[1] }; });
+    }
+    function rasoiiVendors() {
+      return [
+        {id:'v_grocery',name:'Grocery',phone:'',category:'Grocery',openingBalance:0},{id:'v_veg',name:'Vegetable',phone:'',category:'Vegetable',openingBalance:0},
+        {id:'v_water',name:'Water',phone:'',category:'Water',openingBalance:0},{id:'v_nonveg',name:'Non veg',phone:'',category:'Non veg',openingBalance:0},
+        {id:'v_packing',name:'Packing',phone:'',category:'Packing',openingBalance:0},{id:'v_gas',name:'Gas',phone:'',category:'Gas',openingBalance:0},
+        {id:'v_elec',name:'Electricity',phone:'',category:'Electricity',openingBalance:0},{id:'v_fuel',name:'Fuel',phone:'',category:'Fuel',openingBalance:0},
+        {id:'v_dairy',name:'Dairy',phone:'',category:'Dairy',openingBalance:0},{id:'v_rohit',name:'Rohit Paneer',phone:'',category:'Dairy',openingBalance:0},
+        {id:'v_ankit',name:'Ankit Alloo and Payaz',phone:'',category:'Vegetable',openingBalance:0}
+      ];
+    }
+    function rasoiiItems() {
+      return groceryItemsList().concat([
+        {id:'i_milk',name:'Milk',category:'Dairy',unit:'L'},{id:'i_curd',name:'Curd',category:'Dairy',unit:'kg'},
+        {id:'i_cheese',name:'Cheese',category:'Dairy',unit:'kg'},{id:'i_butter',name:'Butter',category:'Dairy',unit:'kg'},
+        {id:'i_paneer',name:'Paneer',category:'Dairy',unit:'kg'},{id:'i_aloo',name:'Aloo (Potato)',category:'Vegetable',unit:'kg'},
+        {id:'i_pyaaz',name:'Pyaaz (Onion)',category:'Vegetable',unit:'kg'},{id:'i_tamatar',name:'Tamatar (Tomato)',category:'Vegetable',unit:'kg'},
+        {id:'i_greenveg',name:'Mixed Vegetables',category:'Vegetable',unit:'kg'},{id:'i_water_jar',name:'Water Can / Jar',category:'Water',unit:'jar'},
+        {id:'i_water_btl',name:'Water Bottle Box',category:'Water',unit:'pethi'},{id:'i_chicken',name:'Chicken',category:'Non veg',unit:'kg'},
+        {id:'i_mutton',name:'Mutton',category:'Non veg',unit:'kg'},{id:'i_eggs',name:'Eggs',category:'Non veg',unit:'tray'},
+        {id:'i_box',name:'Packing Containers & Foil',category:'Packing',unit:'pkt'},{id:'i_gas',name:'Commercial Gas Cylinder',category:'Gas',unit:'cyl'},
+        {id:'i_elec',name:'Electricity Bill',category:'Electricity',unit:'unit'},{id:'i_fuel',name:'Fuel / Coal / Diesel',category:'Fuel',unit:'L'}
+      ]);
+    }
+    function dakshinamVendors() {
+      return [
+        {id:'dc_grocery',name:'Grocery',phone:'',category:'Grocery',openingBalance:0},{id:'dc_veg',name:'Vegetable',phone:'',category:'Vegetable',openingBalance:0},
+        {id:'dc_water',name:'Water',phone:'',category:'Water',openingBalance:0},{id:'dc_rohit',name:'Rohit (Paneer)',phone:'',category:'Dairy',openingBalance:0},
+        {id:'dc_dairy',name:'Dairy',phone:'',category:'Dairy',openingBalance:0}
+      ];
+    }
+    function dakshinamItems() {
+      return [
+        {id:'dc_milk',name:'Milk',category:'Dairy',unit:'L'},{id:'dc_curd',name:'Curd',category:'Dairy',unit:'kg'},
+        {id:'dc_fries',name:'French Fries',category:'Dairy',unit:'pkt'},{id:'dc_paneer',name:'Paneer',category:'Dairy',unit:'kg'},
+        {id:'dc_cheese',name:'Cheese',category:'Dairy',unit:'kg'},{id:'dc_butter',name:'Butter',category:'Dairy',unit:'kg'},
+        {id:'dc_water_jar',name:'Water Can / Jar',category:'Water',unit:'jar'},{id:'dc_water_btl',name:'Water Bottle Box',category:'Water',unit:'pethi'},
+        {id:'dc_aloo',name:'Aloo (Potato)',category:'Vegetable',unit:'kg'},{id:'dc_pyaaz',name:'Pyaaz (Onion)',category:'Vegetable',unit:'kg'},
+        {id:'dc_tamatar',name:'Tamatar (Tomato)',category:'Vegetable',unit:'kg'},{id:'dc_veg',name:'Mixed Vegetables',category:'Vegetable',unit:'kg'}
+      ].concat(groceryItemsList());
+    }
+    function defaultState() {
+      return {
+        activeOutlet: 'rasoii',
+        outlets: {
+          rasoii: { name:'The Rasoii', vendors:rasoiiVendors(), items:rasoiiItems(), transactions:[], vendorHistory:{} },
+          dakshinam: { name:'Dakshinam Cafe', vendors:dakshinamVendors(), items:dakshinamItems(), transactions:[], vendorHistory:{} }
+        }
+      };
+    }
+
+    var state = defaultState(), currentEntryMode = 'credit_purchase';
+    function cur() { return state.outlets[state.activeOutlet] || state.outlets.rasoii; }
+    var selectedVendorId = cur().vendors[0].id;
+
+    function setSyncStatus(txt, ok) {
+      var el = document.getElementById('sync-pill');
+      el.textContent = txt;
+      el.style.color = ok ? 'var(--success)' : '#fbbf24';
+      el.style.background = ok ? 'var(--success-bg)' : 'rgba(245,158,11,.15)';
+    }
+
+    function syncOutletMetaToCloud(outletId) {
+      if (!db || !cloudReady) return;
+      var o = state.outlets[outletId];
+      setSyncStatus('🟡 Syncing...', false);
+      db.collection('outlets').doc(outletId).set({
+        name: o.name, vendors: o.vendors, items: o.items, vendorHistory: o.vendorHistory || {}
+      }).then(function() { setSyncStatus('🟢 Cloud Live', true); })
+        .catch(function(err) { showToast('Cloud sync error: ' + err.message, true); });
+    }
+
+    function syncTxToCloud(outletId, tx) {
+      if (!db || !cloudReady) return;
+      setSyncStatus('🟡 Syncing...', false);
+      db.collection('outlets').doc(outletId).collection('transactions').doc(tx.id).set(tx)
+        .then(function() { setSyncStatus('🟢 Cloud Live', true); })
+        .catch(function(err) { showToast('Save failed: ' + err.message, true); });
+    }
+
+    function deleteTxFromCloud(outletId, txId) {
+      if (!db || !cloudReady) return;
+      setSyncStatus('🟡 Syncing...', false);
+      db.collection('outlets').doc(outletId).collection('transactions').doc(txId).delete()
+        .then(function() { setSyncStatus('🟢 Cloud Live', true); })
+        .catch(function(err) { showToast('Delete failed: ' + err.message, true); });
+    }
+
+    function startCloudListeners() {
+      stopCloudListeners();
+      var initChecks = { rasoii:false, dakshinam:false };
+      ['rasoii', 'dakshinam'].forEach(function(oid) {
+        var docRef = db.collection('outlets').doc(oid);
+        var u1 = docRef.onSnapshot(function(snap) {
+          if (snap.exists) {
+            var d = snap.data();
+            state.outlets[oid].name = d.name || state.outlets[oid].name;
+            if (Array.isArray(d.vendors)) state.outlets[oid].vendors = d.vendors;
+            if (Array.isArray(d.items)) state.outlets[oid].items = d.items;
+            state.outlets[oid].vendorHistory = d.vendorHistory || {};
+            cloudReady = true;
+            renderAll();
+          } else if (!initChecks[oid]) {
+            initChecks[oid] = true;
+            seedCloudIfEmpty(oid);
+          }
+        }, function(err) { showToast('Sync error: ' + err.message, true); });
+
+        var u2 = docRef.collection('transactions').onSnapshot(function(qs) {
+          var list = [];
+          qs.forEach(function(d) { list.push(d.data()); });
+          state.outlets[oid].transactions = list;
+          cloudReady = true;
+          renderAll();
+        });
+        unsubs.push(u1, u2);
+      });
+    }
+
+    function seedCloudIfEmpty(oid) {
+      var localRaw = null;
+      try { localRaw = JSON.parse(window.localStorage.getItem(LOCAL_BACKUP_KEY) || 'null'); } catch (e) {}
+      var src = (localRaw && localRaw.outlets && localRaw.outlets[oid]) ? localRaw.outlets[oid] : state.outlets[oid];
+      var batch = db.batch();
+      var docRef = db.collection('outlets').doc(oid);
+      batch.set(docRef, { name:src.name, vendors:src.vendors, items:src.items, vendorHistory:src.vendorHistory || {} });
+      if (src.transactions && src.transactions.length) {
+        src.transactions.forEach(function(tx) { batch.set(docRef.collection('transactions').doc(tx.id), tx); });
+      }
+      batch.commit().then(function() {
+        cloudReady = true;
+        if (localRaw && src.transactions && src.transactions.length) showToast('Previous local data migrated to Cloud!');
+      });
+    }
+
+    function stopCloudListeners() { unsubs.forEach(function(u) { if (typeof u === 'function') u(); }); unsubs = []; cloudReady = false; }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      var errBox = document.getElementById('login-err'), okBox = document.getElementById('login-ok');
+      errBox.style.display = 'none'; okBox.style.display = 'none';
+      if (!auth) { errBox.style.display = 'block'; errBox.textContent = 'Firebase not ready. Open URL directly in Chrome (not inside preview box).'; return; }
+      var em = document.getElementById('login-email').value.trim(), pw = document.getElementById('login-pass').value;
+      document.getElementById('login-btn').textContent = 'Signing in...';
+      try {
+        auth.signInWithEmailAndPassword(em, pw).catch(function(err) {
+          errBox.style.display = 'block';
+          errBox.textContent = (err.code || '') + ': ' + err.message;
+          document.getElementById('login-btn').textContent = 'Sign In to Live Dashboard';
+        });
+      } catch (ex) {
+        errBox.style.display = 'block'; errBox.textContent = ex.message;
+        document.getElementById('login-btn').textContent = 'Sign In to Live Dashboard';
+      }
+    }
+
+    function handleResetPass() {
+      var errBox = document.getElementById('login-err'), okBox = document.getElementById('login-ok');
+      errBox.style.display = 'none'; okBox.style.display = 'none';
+      var em = document.getElementById('login-email').value.trim();
+      if (!em) { errBox.style.display = 'block'; errBox.textContent = 'Enter your Email above first, then click Reset Password.'; return; }
+      if (!auth) return;
+      auth.sendPasswordResetEmail(em).then(function() {
+        okBox.style.display = 'block'; okBox.textContent = 'Password reset link sent to ' + em + ' (check Inbox & Spam).';
+      }).catch(function(err) {
+        errBox.style.display = 'block'; errBox.textContent = err.message;
+      });
+    }
+
+    function handleLogout() { if (auth) auth.signOut(); }
+
+    function showToast(msg, isErr) {
+      var w = document.getElementById('toast-wrap'), d = document.createElement('div');
+      d.className = 'toast' + (isErr ? ' error' : ''); d.textContent = msg; w.appendChild(d);
+      setTimeout(function() { if (d.parentNode) d.parentNode.removeChild(d); }, 3000);
+    }
+    function askConfirm(t, m, ok, cb) {
+      document.getElementById('confirm-title').textContent = t; document.getElementById('confirm-msg').textContent = m;
+      document.getElementById('confirm-ok-btn').textContent = ok || 'Confirm'; confirmCallback = cb;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+    function closeConfirm(yes) {
+      document.getElementById('confirm-modal').classList.remove('open');
+      var cb = confirmCallback; confirmCallback = null; if (yes && typeof cb === 'function') cb();
+    }
+    function uid(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function fmtINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+    function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function currentMonthISO() { return todayISO().slice(0, 7); }
+    function getPrevMonthISO(ym) {
+      if (!ym || ym.indexOf('-') === -1) ym = currentMonthISO();
+      var p = ym.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 2, 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+    function formatMonthLabel(ym) {
+      if (!ym || ym.indexOf('-') === -1) return ym || '';
+      var p = ym.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, 1).toLocaleDateString('en-US', { month:'short', year:'numeric' });
+    }
+
+    function switchOutlet(id) {
+      if (!state.outlets[id]) return;
+      state.activeOutlet = id;
+      selectedVendorId = cur().vendors.length ? cur().vendors[0].id : null;
+      document.getElementById('entry-items-container').innerHTML = '';
+      addEntryItemRow('entry-items-container', false);
+      document.getElementById('quick-item-search').value = '';
+      renderAll(); onVendorChange(); showToast('Switched to ' + cur().name);
+    }
+
+    function renderOutletUI() {
+      var a = state.activeOutlet;
+      document.getElementById('out-btn-rasoii').className = 'outlet-btn' + (a === 'rasoii' ? ' active' : '');
+      document.getElementById('out-btn-dakshinam').className = 'outlet-btn' + (a === 'dakshinam' ? ' active' : '');
+      document.getElementById('brand-title').textContent = cur().name;
+      document.getElementById('active-outlet-pill').textContent = cur().name;
+    }
+
+    function populateMonthSelectors() {
+      var seen = {}, sorted = [], c = currentMonthISO(), i;
+      for (i = 0; i < 12; i++) { seen[c] = true; c = getPrevMonthISO(c); }
+      cur().transactions.forEach(function(t) { if (t.date && t.date.length >= 7) seen[t.date.slice(0, 7)] = true; });
+      sorted = Object.keys(seen).sort(function(a, b) { return b.localeCompare(a); });
+      var rs = document.getElementById('item-rep-month'), pr = rs.value || currentMonthISO();
+      rs.innerHTML = sorted.map(function(m) { return '<option value="' + m + '">' + formatMonthLabel(m) + '</option>'; }).join('');
+      rs.value = sorted.indexOf(pr) !== -1 ? pr : currentMonthISO();
+      var fs = document.getElementById('filter-month'), pf = fs.value || 'all';
+      fs.innerHTML = '<option value="all">All Months</option>' + sorted.map(function(m) { return '<option value="' + m + '">' + formatMonthLabel(m) + '</option>'; }).join('');
+      fs.value = (pf === 'all' || sorted.indexOf(pf) !== -1) ? pf : 'all';
+    }
+
+    function switchView(vId, btn) {
+      document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+      document.getElementById('view-' + vId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      var t = { dashboard:'Dashboard & Daily Entry', items:'Item-wise Monthly Usage & Rate Comparison', ledger:'Vendor Ledger (Accounts Payable)', daybook:'Complete Day Book', masters:'Manage Vendors & Items' };
+      document.getElementById('page-title').textContent = t[vId] || 'Dashboard';
+      renderAll();
+    }
+
+    function setEntryMode(mode, btn) {
+      currentEntryMode = mode;
+      document.querySelectorAll('.entry-tab').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var h = document.getElementById('entry-hint'), gv = document.getElementById('group-vendor'), gi = document.getElementById('group-items'), wb = document.getElementById('wrap-billno'), wp = document.getElementById('wrap-paymode');
+      if (mode === 'credit_purchase') { h.innerHTML='<b>Auto Formula:</b> Enter <b>Qty + Amount</b> to find <b>1-Unit Rate</b>, or <b>Qty + Rate</b> to get <b>Amount</b>.'; gv.style.display='block'; gi.style.display='block'; wb.style.display='block'; wp.style.display='none'; }
+      else if (mode === 'vendor_payment') { h.innerHTML='<b>Vendor Payment:</b> Payment made against pending bills or previous due.'; gv.style.display='block'; gi.style.display='none'; wb.style.display='none'; wp.style.display='block'; }
+      else { h.innerHTML='<b>Direct Cash/UPI:</b> Immediate expense with automatic Qty × Rate = Amount calculation.'; gv.style.display='none'; gi.style.display='block'; wb.style.display='none'; wp.style.display='block'; }
+      onVendorChange();
+    }
+
+    function buildItemOptionsHtml(selId, prefCat) {
+      var cats = prefCat ? [prefCat].concat(CATEGORIES.filter(function(c) { return c !== prefCat; })) : CATEGORIES, html = '';
+      cats.forEach(function(cat) {
+        var list = cur().items.filter(function(i) { return i.category === cat; });
+        if (list.length) html += '<optgroup label="' + escapeHtml(cat) + '">' + list.map(function(it) { return '<option value="' + it.id + '" data-unit="' + escapeHtml(it.unit) + '"' + (it.id === selId ? ' selected' : '') + '>' + escapeHtml(it.name) + ' (' + escapeHtml(it.unit) + ')</option>'; }).join('') + '</optgroup>';
+      });
+      return html;
+    }
+
+    function addEntryItemRow(cId, isEdit, preset) {
+      var container = document.getElementById(cId), card = document.createElement('div');
+      card.className = 'item-card';
+      var vid = isEdit ? document.getElementById('etx-vendor').value : document.getElementById('tx-vendor').value;
+      var v = cur().vendors.find(function(x) { return x.id === vid; }), pref = v ? v.category : null;
+      var defId = (preset && preset.itemId) ? preset.itemId : '';
+      if (!defId && pref) { var m = cur().items.find(function(i) { return i.category === pref; }); if (m) defId = m.id; }
+      if (!defId && cur().items.length) defId = cur().items[0].id;
+      var obj = cur().items.find(function(i) { return i.id === defId; }) || cur().items[0];
+      var u = (preset && preset.unit) ? preset.unit : (obj ? obj.unit : 'kg');
+      var qv = (preset && preset.qty !== undefined && preset.qty !== null) ? preset.qty : '';
+      var av = (preset && preset.amount !== undefined && preset.amount !== null) ? preset.amount : '';
+      var rv = (preset && preset.rate !== undefined && preset.rate !== null) ? preset.rate : '';
+      if (!rv && qv > 0 && av > 0) rv = Math.round((av / qv) * 100) / 100;
+      var at = isEdit ? 'etx-amount' : 'tx-amount';
+      card.setAttribute('data-calc-mode', rv ? 'rate' : 'amt');
+      card.innerHTML = '<div class="item-card-top"><select class="row-item-sel" onchange="onItemRowChange(this,\'' + cId + '\',\'' + at + '\',' + (!!isEdit) + ')">' + buildItemOptionsHtml(defId, pref) + '</select><button type="button" class="btn-icon del" onclick="removeItemRow(this,\'' + cId + '\',\'' + at + '\')">✕</button></div>' +
+        '<div class="item-card-calc">' +
+          '<div><span class="mini-lbl">Qty (<span class="unit-tag">' + escapeHtml(u) + '</span>)</span><input type="number" class="row-qty" step="0.01" min="0" placeholder="e.g. 1" value="' + qv + '" oninput="onQtyInput(this,\'' + cId + '\',\'' + at + '\')" /></div>' +
+          '<div><span class="mini-lbl">Rate / <span class="unit-tag-r">' + escapeHtml(u) + '</span> (₹)</span><input type="number" class="row-rate rate-input" step="0.01" min="0" placeholder="Auto" value="' + rv + '" oninput="onRateInput(this,\'' + cId + '\',\'' + at + '\')" /></div>' +
+          '<div><span class="mini-lbl">Amount (₹)</span><input type="number" class="row-amt amt-input" step="0.01" min="0" placeholder="e.g. 2600" value="' + av + '" oninput="onAmtInput(this,\'' + cId + '\',\'' + at + '\')" /></div>' +
+        '</div>';
+      container.appendChild(card);
+    }
+
+    function onItemRowChange(sel, cId, at, isEdit) {
+      var card = sel.closest('.item-card'), opt = sel.options[sel.selectedIndex], u = opt ? opt.getAttribute('data-unit') : 'kg';
+      card.querySelector('.unit-tag').textContent = u; card.querySelector('.unit-tag-r').textContent = u;
+      if (!isEdit) {
+        var vid = document.getElementById('tx-vendor').value, sv = (vid && cur().vendorHistory[vid]) ? cur().vendorHistory[vid][sel.value] : null;
+        var r = card.querySelector('.row-rate'), q = card.querySelector('.row-qty'), a = card.querySelector('.row-amt');
+        if (sv && sv.lastRate > 0 && !a.value) {
+          r.value = sv.lastRate; card.setAttribute('data-calc-mode', 'rate');
+          if (Number(q.value) > 0) { a.value = Math.round(Number(q.value) * sv.lastRate * 100) / 100; recalcItemsTotal(cId, at, false); }
+        }
+      }
+    }
+
+    function onQtyInput(inp, cId, at) {
+      var c = inp.closest('.item-card'), qty = Number(inp.value || 0), rI = c.querySelector('.row-rate'), aI = c.querySelector('.row-amt');
+      var r = Number(rI.value || 0), a = Number(aI.value || 0), mode = c.getAttribute('data-calc-mode');
+      if (qty > 0) {
+        if (mode === 'amt' && a > 0) rI.value = Math.round((a / qty) * 100) / 100;
+        else if (r > 0) { aI.value = Math.round((qty * r) * 100) / 100; c.setAttribute('data-calc-mode', 'rate'); }
+        else if (a > 0) rI.value = Math.round((a / qty) * 100) / 100;
+      }
+      recalcItemsTotal(cId, at, false);
+    }
+    function onRateInput(inp, cId, at) {
+      var c = inp.closest('.item-card'); c.setAttribute('data-calc-mode', 'rate');
+      var r = Number(inp.value || 0), q = Number(c.querySelector('.row-qty').value || 0);
+      if (q > 0) c.querySelector('.row-amt').value = r > 0 ? Math.round((q * r) * 100) / 100 : '';
+      recalcItemsTotal(cId, at, true);
+    }
+    function onAmtInput(inp, cId, at) {
+      var c = inp.closest('.item-card'); c.setAttribute('data-calc-mode', 'amt');
+      var a = Number(inp.value || 0), q = Number(c.querySelector('.row-qty').value || 0), rI = c.querySelector('.row-rate');
+      if (q > 0 && a > 0) rI.value = Math.round((a / q) * 100) / 100; else if (a === 0) rI.value = '';
+      recalcItemsTotal(cId, at, true);
+    }
+    function removeItemRow(btn, cId, at) {
+      var container = document.getElementById(cId), card = btn.closest('.item-card');
+      if (container.children.length <= 1) {
+        card.querySelector('.row-qty').value = ''; card.querySelector('.row-rate').value = ''; card.querySelector('.row-amt').value = '';
+        card.setAttribute('data-calc-mode', 'amt'); document.getElementById(at).value = ''; showToast('Item row cleared.'); return;
+      }
+      card.parentNode.removeChild(card); recalcItemsTotal(cId, at, true);
+    }
+    function recalcItemsTotal(cId, at, allowZero) {
+      var s = 0; document.getElementById(cId).querySelectorAll('.row-amt').forEach(function(i) { s += Number(i.value || 0); });
+      if (s > 0) document.getElementById(at).value = Math.round(s * 100) / 100; else if (allowZero) document.getElementById(at).value = '';
+    }
+
+    function collectItems(cId) {
+      var list = [];
+      document.getElementById(cId).querySelectorAll('.item-card').forEach(function(c) {
+        var id = c.querySelector('.row-item-sel').value, obj = cur().items.find(function(i) { return i.id === id; });
+        var qty = Number(c.querySelector('.row-qty').value || 0), rate = Number(c.querySelector('.row-rate').value || 0);
+        var amt = Math.round(Number(c.querySelector('.row-amt').value || 0) * 100) / 100;
+        if (obj && (qty > 0 || amt > 0)) {
+          var fr = rate > 0 ? rate : (qty > 0 && amt > 0 ? Math.round((amt / qty) * 100) / 100 : 0);
+          list.push({ itemId:obj.id, itemName:obj.name, category:obj.category, qty:qty, unit:obj.unit, rate:fr, amount:amt });
+        }
+      });
+      return list;
+    }
+
+    function renderVendorQuickChips() {
+      var w = document.getElementById('vendor-chips-wrap'), ce = document.getElementById('vendor-quick-chips'), te = document.getElementById('quick-chips-title');
+      var sq = (document.getElementById('quick-item-search').value || '').trim().toLowerCase();
+      if (currentEntryMode === 'vendor_payment') { w.style.display = 'none'; return; }
+      w.style.display = 'block';
+      var vid = currentEntryMode === 'direct_expense' ? null : document.getElementById('tx-vendor').value;
+      var v = cur().vendors.find(function(x) { return x.id === vid; }), hist = (vid && cur().vendorHistory[vid]) ? cur().vendorHistory[vid] : {};
+      var list = [];
+      if (sq) {
+        te.textContent = 'Matching Items for "' + sq + '":';
+        list = cur().items.filter(function(it) { return it.name.toLowerCase().indexOf(sq) !== -1 || it.category.toLowerCase().indexOf(sq) !== -1; }).slice(0, 20).map(function(it) { return { item:it, meta:hist[it.id] || null }; });
+      } else {
+        var hi = Object.keys(hist).map(function(id) { var it = cur().items.find(function(i) { return i.id === id; }); return it ? { item:it, meta:hist[id] } : null; }).filter(Boolean).sort(function(a, b) { return b.meta.count - a.meta.count; });
+        var used = {}; hi.forEach(function(x) { used[x.item.id] = true; });
+        var ci = (v ? cur().items.filter(function(i) { return i.category === v.category && !used[i.id]; }) : cur().items.slice(0, 12)).map(function(it) { return { item:it, meta:null }; });
+        list = hi.concat(ci).slice(0, 15);
+        te.textContent = v ? ('Quick Pick for ' + v.name + ' (' + cur().items.length + ' items):') : 'Quick Pick Items:';
+      }
+      ce.innerHTML = list.map(function(entry) {
+        var item = entry.item, meta = entry.meta;
+        var rs = (meta && meta.lastRate > 0) ? '<span class="rate-pill">₹' + meta.lastRate + '/' + escapeHtml(item.unit) + '</span>' : '<span style="color:var(--text-muted);font-size:10px;">(' + escapeHtml(item.unit) + ')</span>';
+        return '<button type="button" class="q-chip" onclick="applyQuickChip(\'' + item.id + '\')">+ ' + escapeHtml(item.name) + ' ' + rs + '</button>';
+      }).join('') || '<span style="font-size:11.5px;color:var(--text-muted);">No matching items. Click "+ New Item".</span>';
+    }
+
+    function applyQuickChip(itemId) {
+      var c = document.getElementById('entry-items-container'), vid = currentEntryMode === 'direct_expense' ? null : document.getElementById('tx-vendor').value;
+      var sv = (vid && cur().vendorHistory[vid]) ? cur().vendorHistory[vid][itemId] : null, obj = cur().items.find(function(i) { return i.id === itemId; });
+      if (!obj) return;
+      var cards = c.querySelectorAll('.item-card'), tc = null;
+      if (cards.length === 1 && !cards[0].querySelector('.row-qty').value && !cards[0].querySelector('.row-amt').value) tc = cards[0];
+      else { addEntryItemRow('entry-items-container', false, { itemId:obj.id, unit:obj.unit, rate:(sv && sv.lastRate > 0) ? sv.lastRate : '' }); tc = c.querySelectorAll('.item-card')[c.querySelectorAll('.item-card').length - 1]; }
+      tc.querySelector('.row-item-sel').value = obj.id;
+      tc.querySelector('.unit-tag').textContent = obj.unit; tc.querySelector('.unit-tag-r').textContent = obj.unit;
+      if (sv && sv.lastRate > 0) { tc.querySelector('.row-rate').value = sv.lastRate; tc.setAttribute('data-calc-mode', 'rate'); }
+      document.getElementById('quick-item-search').value = ''; renderVendorQuickChips(); tc.querySelector('.row-qty').focus();
+    }
+
+    function onVendorChange() {
+      updateVendorDueHint(); renderVendorQuickChips();
+      var vid = document.getElementById('tx-vendor').value, v = cur().vendors.find(function(x) { return x.id === vid; });
+      if (v && currentEntryMode === 'credit_purchase') {
+        var cards = document.querySelectorAll('#entry-items-container .item-card');
+        if (cards.length === 1 && !cards[0].querySelector('.row-amt').value && !cards[0].querySelector('.row-qty').value) {
+          var hist = cur().vendorHistory[vid] || {}, topId = Object.keys(hist).sort(function(a, b) { return hist[b].count - hist[a].count; })[0];
+          var match = (topId && cur().items.find(function(i) { return i.id === topId; })) || cur().items.find(function(i) { return i.category === v.category; });
+          var sel = cards[0].querySelector('.row-item-sel');
+          sel.innerHTML = buildItemOptionsHtml(match ? match.id : sel.value, v.category);
+          onItemRowChange(sel, 'entry-items-container', 'tx-amount', false);
+        }
+      }
+    }
+
+    function openSelectedVendorDue() {
+      var vid = document.getElementById('tx-vendor').value;
+      if (vid) openVendorModal(vid); else openVendorModal();
+    }
+
+    function getVendorStats(vid) {
+      var v = cur().vendors.find(function(x) { return x.id === vid; });
+      var opening = Number(v && v.openingBalance ? v.openingBalance : 0), b = 0, p = 0;
+      cur().transactions.forEach(function(t) {
+        if (t.vendorId === vid) { if (t.type === 'credit_purchase') b += Number(t.amount); if (t.type === 'vendor_payment') p += Number(t.amount); }
+      });
+      return { opening:opening, billed:b, paid:p, balance:Math.round((opening + b - p) * 100) / 100 };
+    }
+    function updateVendorDueHint() {
+      var b = document.getElementById('vendor-due-badge'), vid = document.getElementById('tx-vendor').value;
+      if (!vid || currentEntryMode === 'direct_expense') { b.textContent = ''; return; }
+      b.textContent = '(Due: ' + fmtINR(getVendorStats(vid).balance) + ')';
+    }
+    function recordMemory(vid, items) {
+      if (!vid || !items || !items.length) return false;
+      var o = cur(); if (!o.vendorHistory) o.vendorHistory = {}; if (!o.vendorHistory[vid]) o.vendorHistory[vid] = {};
+      items.forEach(function(l) {
+        var p = o.vendorHistory[vid][l.itemId] || { lastRate:0, lastQty:0, count:0 };
+        var r = l.rate || (l.qty > 0 && l.amount > 0 ? Math.round((l.amount / l.qty) * 100) / 100 : 0);
+        o.vendorHistory[vid][l.itemId] = { lastRate:r > 0 ? r : p.lastRate, lastQty:l.qty > 0 ? l.qty : p.lastQty, count:p.count + 1 };
+      });
+      return true;
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      var date = document.getElementById('tx-date').value, amount = Math.round(Number(document.getElementById('tx-amount').value) * 100) / 100, vid = document.getElementById('tx-vendor').value;
+      if ((currentEntryMode === 'credit_purchase' || currentEntryMode === 'vendor_payment') && !vid) { showToast('Please select a vendor.', true); return; }
+      var items = [], memChanged = false;
+      if (currentEntryMode !== 'vendor_payment') {
+        items = collectItems('entry-items-container');
+        if (!items.length) {
+          var obj = cur().items.find(function(i) { return i.id === document.querySelector('#entry-items-container .row-item-sel').value; });
+          if (obj) items = [{ itemId:obj.id, itemName:obj.name, category:obj.category, qty:0, unit:obj.unit, rate:0, amount:amount }];
+        } else if (items.length === 1 && items[0].amount === 0 && amount > 0) {
+          items[0].amount = amount; if (items[0].qty > 0) items[0].rate = Math.round((amount / items[0].qty) * 100) / 100;
+        }
+        if (vid) memChanged = recordMemory(vid, items);
+      }
+      var tx = {
+        id:uid('tx'), date:date, type:currentEntryMode, vendorId:currentEntryMode === 'direct_expense' ? null : vid,
+        billNo:currentEntryMode === 'credit_purchase' ? document.getElementById('tx-billno').value.trim() : '',
+        paymentMode:currentEntryMode === 'credit_purchase' ? 'Credit' : document.getElementById('tx-paymode').value,
+        items:items, amount:amount, notes:document.getElementById('tx-notes').value.trim()
+      };
+      cur().transactions.push(tx);
+      syncTxToCloud(state.activeOutlet, tx);
+      if (memChanged) syncOutletMetaToCloud(state.activeOutlet);
+      renderAll();
+      document.getElementById('tx-amount').value = ''; document.getElementById('tx-billno').value = ''; document.getElementById('tx-notes').value = '';
+      document.getElementById('entry-items-container').innerHTML = ''; addEntryItemRow('entry-items-container', false); onVendorChange();
+      showToast('Saved to Cloud (' + cur().name + ')!');
+    }
+
+    function openEditTxModal(txId) {
+      var tx = cur().transactions.find(function(t) { return t.id === txId; }); if (!tx) return;
+      document.getElementById('etx-id').value = tx.id; document.getElementById('etx-type').value = tx.type;
+      document.getElementById('etx-date').value = tx.date; document.getElementById('etx-billno').value = tx.billNo || '';
+      document.getElementById('etx-paymode').value = tx.paymentMode || 'Cash'; document.getElementById('etx-amount').value = tx.amount;
+      document.getElementById('etx-notes').value = tx.notes || '';
+      var vs = document.getElementById('etx-vendor');
+      vs.innerHTML = cur().vendors.map(function(v) { return '<option value="' + v.id + '">' + escapeHtml(v.name) + '</option>'; }).join('');
+      if (tx.vendorId) vs.value = tx.vendorId;
+      document.getElementById('etx-wrap-vendor').style.display = tx.type === 'direct_expense' ? 'none' : 'block';
+      document.getElementById('etx-wrap-bill').style.display = tx.type === 'credit_purchase' ? 'block' : 'none';
+      document.getElementById('etx-wrap-pay').style.display = tx.type === 'credit_purchase' ? 'none' : 'block';
+      document.getElementById('etx-wrap-items').style.display = tx.type === 'vendor_payment' ? 'none' : 'block';
+      var c = document.getElementById('edit-items-container'); c.innerHTML = '';
+      if (tx.type !== 'vendor_payment') {
+        if (tx.items && tx.items.length) tx.items.forEach(function(it) { addEntryItemRow('edit-items-container', true, it); });
+        else addEntryItemRow('edit-items-container', true, { amount:tx.amount });
+      }
+      document.getElementById('edit-tx-modal').classList.add('open');
+    }
+
+    function updateTransaction(e) {
+      e.preventDefault();
+      var id = document.getElementById('etx-id').value, idx = cur().transactions.findIndex(function(t) { return t.id === id; });
+      if (idx === -1) return;
+      var type = document.getElementById('etx-type').value, amount = Math.round(Number(document.getElementById('etx-amount').value) * 100) / 100;
+      var vid = type === 'direct_expense' ? null : document.getElementById('etx-vendor').value, items = [], memChanged = false;
+      if (type !== 'vendor_payment') {
+        items = collectItems('edit-items-container');
+        if (items.length === 1 && items[0].amount === 0 && amount > 0) items[0].amount = amount;
+        if (vid) memChanged = recordMemory(vid, items);
+      }
+      var updated = {
+        id:id, date:document.getElementById('etx-date').value, type:type, vendorId:vid,
+        billNo:type === 'credit_purchase' ? document.getElementById('etx-billno').value.trim() : '',
+        paymentMode:type === 'credit_purchase' ? 'Credit' : document.getElementById('etx-paymode').value,
+        items:items, amount:amount, notes:document.getElementById('etx-notes').value.trim()
+      };
+      cur().transactions[idx] = updated;
+      syncTxToCloud(state.activeOutlet, updated);
+      if (memChanged) syncOutletMetaToCloud(state.activeOutlet);
+      closeModal('edit-tx-modal'); renderAll(); showToast('Entry updated in Cloud!');
+    }
+
+    function deleteTransaction(id) {
+      askConfirm('Delete Entry', 'Are you sure you want to delete this entry from Cloud?', 'Delete', function() {
+        cur().transactions = cur().transactions.filter(function(t) { return t.id !== id; });
+        deleteTxFromCloud(state.activeOutlet, id);
+        renderAll(); showToast('Entry deleted.');
+      });
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openVendorModal(vid) {
+      if (vid) {
+        var v = cur().vendors.find(function(x) { return x.id === vid; }); if (!v) return;
+        document.getElementById('vendor-modal-title').textContent = 'Edit Vendor / Previous Due';
+        document.getElementById('v-id').value = v.id; document.getElementById('v-name').value = v.name;
+        document.getElementById('v-phone').value = v.phone || ''; document.getElementById('v-cat').value = v.category;
+        document.getElementById('v-opening').value = v.openingBalance || '';
+      } else {
+        document.getElementById('vendor-modal-title').textContent = 'Add New Vendor (' + cur().name + ')';
+        document.getElementById('v-id').value = ''; document.getElementById('v-name').value = '';
+        document.getElementById('v-phone').value = ''; document.getElementById('v-opening').value = '';
+      }
+      document.getElementById('vendor-modal').classList.add('open');
+    }
+    function saveVendor(e) {
+      e.preventDefault();
+      var id = document.getElementById('v-id').value, name = document.getElementById('v-name').value.trim();
+      var phone = document.getElementById('v-phone').value.trim(), category = document.getElementById('v-cat').value;
+      var openingBalance = Math.round(Number(document.getElementById('v-opening').value || 0) * 100) / 100;
+      if (!name) return;
+      if (id) {
+        var idx = cur().vendors.findIndex(function(v) { return v.id === id; });
+        if (idx !== -1) cur().vendors[idx] = { id:id, name:name, phone:phone, category:category, openingBalance:openingBalance };
+        showToast('Vendor & Opening Due saved!');
+      } else {
+        var nv = { id:uid('v'), name:name, phone:phone, category:category, openingBalance:openingBalance };
+        cur().vendors.push(nv); selectedVendorId = nv.id; showToast('Vendor added!');
+      }
+      syncOutletMetaToCloud(state.activeOutlet); closeModal('vendor-modal'); renderAll();
+    }
+    function deleteVendor(vid) {
+      if (cur().transactions.some(function(t) { return t.vendorId === vid; })) { showToast('Cannot delete vendor with existing transactions.', true); return; }
+      askConfirm('Delete Vendor', 'Delete this vendor?', 'Delete', function() {
+        cur().vendors = cur().vendors.filter(function(v) { return v.id !== vid; });
+        if (selectedVendorId === vid) selectedVendorId = cur().vendors.length ? cur().vendors[0].id : null;
+        syncOutletMetaToCloud(state.activeOutlet); renderAll(); showToast('Vendor deleted.');
+      });
+    }
+
+    function openItemModal(itemId, fromForm) {
+      quickAddTargetFromForm = !!fromForm;
+      if (itemId) {
+        var it = cur().items.find(function(x) { return x.id === itemId; }); if (!it) return;
+        document.getElementById('item-modal-title').textContent = 'Edit Item';
+        document.getElementById('im-id').value = it.id; document.getElementById('im-name').value = it.name;
+        document.getElementById('im-cat').value = it.category; document.getElementById('im-unit').value = it.unit;
+      } else {
+        document.getElementById('item-modal-title').textContent = 'Add New Item (' + cur().name + ')';
+        document.getElementById('im-id').value = ''; document.getElementById('im-name').value = '';
+        if (fromForm) { var v = cur().vendors.find(function(x) { return x.id === document.getElementById('tx-vendor').value; }); if (v) document.getElementById('im-cat').value = v.category; }
+      }
+      document.getElementById('item-modal').classList.add('open');
+    }
+    function saveItemMaster(e) {
+      e.preventDefault();
+      var id = document.getElementById('im-id').value, name = document.getElementById('im-name').value.trim();
+      var category = document.getElementById('im-cat').value, unit = document.getElementById('im-unit').value;
+      if (!name) return;
+      var cid = id;
+      if (id) {
+        var idx = cur().items.findIndex(function(i) { return i.id === id; });
+        if (idx !== -1) cur().items[idx] = { id:id, name:name, category:category, unit:unit };
+        showToast('Item updated!');
+      } else { cid = uid('i'); cur().items.push({ id:cid, name:name, category:category, unit:unit }); showToast('Item saved!'); }
+      syncOutletMetaToCloud(state.activeOutlet); closeModal('item-modal'); renderAll(); refreshDropdowns();
+      if (quickAddTargetFromForm && !id) applyQuickChip(cid);
+    }
+    function deleteItemMaster(itemId) {
+      askConfirm('Delete Item', 'Remove this item?', 'Delete', function() {
+        cur().items = cur().items.filter(function(i) { return i.id !== itemId; });
+        syncOutletMetaToCloud(state.activeOutlet); renderAll(); refreshDropdowns(); showToast('Item removed.');
+      });
+    }
+    function refreshDropdowns() {
+      var v = cur().vendors.find(function(x) { return x.id === document.getElementById('tx-vendor').value; });
+      document.querySelectorAll('#entry-items-container .row-item-sel').forEach(function(sel) {
+        var val = sel.value; sel.innerHTML = buildItemOptionsHtml(val, v ? v.category : null);
+        var c = sel.closest('.item-card'), opt = sel.options[sel.selectedIndex], u = opt ? opt.getAttribute('data-unit') : 'kg';
+        c.querySelector('.unit-tag').textContent = u; c.querySelector('.unit-tag-r').textContent = u;
+      });
+    }
+
+    function getVendorName(vid) { var v = cur().vendors.find(function(x) { return x.id === vid; }); return v ? v.name : 'Unknown'; }
+    function summarizeItems(tx) {
+      if (tx.type === 'vendor_payment') return tx.notes || 'Payment Settled';
+      if (tx.items && tx.items.length) return tx.items.map(function(i) { var r = i.rate || (i.qty > 0 && i.amount > 0 ? Math.round((i.amount / i.qty) * 100) / 100 : 0); return i.itemName + (i.qty ? ' (' + i.qty + ' ' + i.unit + (r ? ' @ ₹' + r : '') + ')' : ''); }).join(', ');
+      return tx.notes || '-';
+    }
+    function typeBadge(t) { return t === 'credit_purchase' ? '<span class="badge badge-credit">Credit</span>' : t === 'vendor_payment' ? '<span class="badge badge-payment">Paid</span>' : '<span class="badge badge-cash">Cash</span>'; }
+
+    function renderAll() {
+      renderOutletUI(); populateMonthSelectors(); populateVendorSelect(); renderVendorQuickChips();
+      renderKPIs(); renderTopPayables(); renderMiniItemCompare(); renderRecentTx();
+      renderItemReport(); renderVendorList(); renderVendorStatement(); renderDayBook(); renderMasters();
+    }
+
+    function populateVendorSelect() {
+      var sel = document.getElementById('tx-vendor'), prev = sel.value;
+      sel.innerHTML = cur().vendors.map(function(v) { return '<option value="' + v.id + '">' + escapeHtml(v.name) + '</option>'; }).join('');
+      if (prev && cur().vendors.some(function(v) { return v.id === prev; })) sel.value = prev;
+      updateVendorDueHint();
+    }
+
+    function renderKPIs() {
+      var cm = currentMonthISO(), pm = getPrevMonthISO(cm), td = todayISO(), pay = 0, pnd = 0;
+      cur().vendors.forEach(function(v) { var s = getVendorStats(v.id); if (s.balance > 0) { pay += s.balance; pnd++; } });
+      var mE = 0, lE = 0, mP = 0, tE = 0;
+      cur().transactions.forEach(function(t) {
+        var a = Number(t.amount);
+        if (t.date.indexOf(cm) === 0) { if (t.type !== 'vendor_payment') mE += a; if (t.type !== 'credit_purchase') mP += a; }
+        if (t.date.indexOf(pm) === 0 && t.type !== 'vendor_payment') lE += a;
+        if (t.date === td && t.type !== 'vendor_payment') tE += a;
+      });
+      document.getElementById('kpi-payable').textContent = fmtINR(pay);
+      document.getElementById('kpi-payable-sub').textContent = pnd + ' vendor(s) pending payment';
+      document.getElementById('kpi-month-exp').textContent = fmtINR(mE);
+      document.getElementById('kpi-month-vs-last').textContent = 'Last Month (' + formatMonthLabel(pm) + '): ' + fmtINR(lE);
+      document.getElementById('kpi-month-paid').textContent = fmtINR(mP);
+      document.getElementById('kpi-today').textContent = fmtINR(tE);
+    }
+
+    function renderTopPayables() {
+      var el = document.getElementById('top-payables-list');
+      var list = cur().vendors.map(function(v) { var s = getVendorStats(v.id); return { id:v.id, name:v.name, category:v.category, opening:s.opening, balance:s.balance }; })
+        .filter(function(v) { return v.balance > 0; }).sort(function(a, b) { return b.balance - a.balance; }).slice(0, 5);
+      if (!list.length) { el.innerHTML = '<div class="empty-state" style="padding:14px;">No pending payables</div>'; return; }
+      el.innerHTML = list.map(function(v) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">' + escapeHtml(v.name) + '</div><div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(v.category) + (v.opening > 0 ? ' • Prev Due: ' + fmtINR(v.opening) : '') + '</div></div><div style="text-align:right;"><div style="font-weight:700;color:var(--danger);font-size:13.5px;">' + fmtINR(v.balance) + '</div><button type="button" class="btn-icon" style="font-size:10.5px;padding:2px 7px;margin-top:2px;" onclick="quickOpenVendor(\'' + v.id + '\')">Ledger →</button></div></div>';
+      }).join('');
+    }
+    function quickOpenVendor(vid) { selectedVendorId = vid; switchView('ledger', document.querySelectorAll('.nav-btn')[2]); }
+
+    function computeItemStats(cm, pm) {
+      var map = {};
+      cur().items.forEach(function(it) { map[it.id] = { id:it.id, name:it.name, category:it.category, unit:it.unit, curQty:0, curAmt:0, lastQty:0, lastAmt:0 }; });
+      cur().transactions.forEach(function(tx) {
+        if (tx.type === 'vendor_payment' || !tx.items) return;
+        var c = tx.date.indexOf(cm) === 0, l = tx.date.indexOf(pm) === 0; if (!c && !l) return;
+        tx.items.forEach(function(ln) {
+          if (!map[ln.itemId]) map[ln.itemId] = { id:ln.itemId, name:ln.itemName, category:ln.category, unit:ln.unit, curQty:0, curAmt:0, lastQty:0, lastAmt:0 };
+          if (c) { map[ln.itemId].curQty += Number(ln.qty || 0); map[ln.itemId].curAmt += Number(ln.amount || 0); }
+          if (l) { map[ln.itemId].lastQty += Number(ln.qty || 0); map[ln.itemId].lastAmt += Number(ln.amount || 0); }
+        });
+      });
+      return Object.keys(map).map(function(k) { return map[k]; });
+    }
+
+    function renderMiniItemCompare() {
+      var cm = currentMonthISO(), pm = getPrevMonthISO(cm), el = document.getElementById('mini-item-compare');
+      var st = computeItemStats(cm, pm).filter(function(i) { return i.curAmt > 0 || i.lastAmt > 0; }).sort(function(a, b) { return (b.curAmt + b.lastAmt) - (a.curAmt + a.lastAmt); }).slice(0, 5);
+      if (!st.length) { el.innerHTML = '<div class="empty-state" style="padding:14px;">Add item-wise entries to compare Last Month vs This Month.</div>'; return; }
+      el.innerHTML = st.map(function(s) {
+        var avg = s.curQty > 0 ? Math.round((s.curAmt / s.curQty) * 100) / 100 : 0;
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><div><b>' + escapeHtml(s.name) + '</b> ' + (avg ? '<span style="color:var(--info);font-size:11px;">(@ ₹' + avg + '/' + escapeHtml(s.unit) + ')</span>' : '') + '<div style="font-size:11px;color:var(--text-muted);">Last: ' + s.lastQty + ' ' + escapeHtml(s.unit) + ' (' + fmtINR(s.lastAmt) + ')</div></div><div style="text-align:right;"><div style="font-weight:700;color:var(--info);">' + s.curQty + ' ' + escapeHtml(s.unit) + '</div><div style="font-size:11px;">' + fmtINR(s.curAmt) + '</div></div></div>';
+      }).join('');
+    }
+
+    function renderRecentTx() {
+      var tb = document.getElementById('recent-tx-body'), rec = cur().transactions.slice().sort(function(a, b) { return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); }).slice(0, 8);
+      if (!rec.length) { tb.innerHTML = '<tr><td colspan="4" class="empty-state">No entries recorded yet.</td></tr>'; return; }
+      tb.innerHTML = rec.map(function(tx) {
+        return '<tr><td style="white-space:nowrap;">' + tx.date + '<div style="margin-top:2px;">' + typeBadge(tx.type) + '</div></td><td><b>' + (tx.vendorId ? escapeHtml(getVendorName(tx.vendorId)) : 'Direct Cash') + '</b><div style="font-size:11px;color:var(--text-muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escapeHtml(summarizeItems(tx)) + '">' + escapeHtml(summarizeItems(tx)) + '</div></td><td class="num">' + fmtINR(tx.amount) + '</td><td style="text-align:right;white-space:nowrap;"><button type="button" class="btn-icon edit" onclick="openEditTxModal(\'' + tx.id + '\')">✏️</button> <button type="button" class="btn-icon del" onclick="deleteTransaction(\'' + tx.id + '\')">🗑️</button></td></tr>';
+      }).join('');
+    }
+
+    function renderItemReport() {
+      var cm = document.getElementById('item-rep-month').value || currentMonthISO(), pm = getPrevMonthISO(cm);
+      var q = document.getElementById('item-rep-search').value.toLowerCase(), cat = document.getElementById('item-rep-cat').value;
+      document.getElementById('item-compare-subtitle').textContent = cur().name + ': Comparing ' + formatMonthLabel(cm) + ' vs ' + formatMonthLabel(pm);
+      document.getElementById('th-last-qty').textContent = formatMonthLabel(pm) + ' Qty';
+      document.getElementById('th-last-amt').textContent = formatMonthLabel(pm) + ' Spend';
+      document.getElementById('th-cur-qty').textContent = formatMonthLabel(cm) + ' Qty';
+      document.getElementById('th-cur-amt').textContent = formatMonthLabel(cm) + ' Spend';
+      var list = computeItemStats(cm, pm).filter(function(i) { return (cat === 'all' || i.category === cat) && i.name.toLowerCase().indexOf(q) !== -1; }).sort(function(a, b) { return (b.curAmt + b.lastAmt) - (a.curAmt + a.lastAmt); });
+      var tb = document.getElementById('item-report-body');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="8" class="empty-state">No matching items found.</td></tr>'; return; }
+      tb.innerHTML = list.map(function(i) {
+        var diff = i.curAmt - i.lastAmt, ac = i.curQty > 0 ? Math.round((i.curAmt / i.curQty) * 100) / 100 : 0, al = i.lastQty > 0 ? Math.round((i.lastAmt / i.lastQty) * 100) / 100 : 0;
+        var dh = '<span style="color:var(--text-muted)">-</span>';
+        if (i.lastAmt > 0 || i.curAmt > 0) {
+          var pct = i.lastAmt > 0 ? Math.round((diff / i.lastAmt) * 100) : 100;
+          dh = diff > 0 ? '<span class="text-danger">+' + fmtINR(diff) + ' (' + pct + '%)</span>' : diff < 0 ? '<span class="text-success">' + fmtINR(diff) + ' (' + pct + '%)</span>' : '<span style="color:var(--text-muted)">No change</span>';
+        }
+        return '<tr><td><b>' + escapeHtml(i.name) + '</b></td><td><span class="badge" style="background:rgba(255,255,255,.06);">' + escapeHtml(i.category) + '</span></td><td class="num">' + i.lastQty + ' ' + escapeHtml(i.unit) + '</td><td class="num">' + fmtINR(i.lastAmt) + '</td><td class="num text-info">' + i.curQty + ' ' + escapeHtml(i.unit) + '</td><td class="num text-primary">' + fmtINR(i.curAmt) + '</td><td class="num" style="font-size:11.5px;">' + (ac > 0 ? '₹' + ac + '/' + escapeHtml(i.unit) : '-') + (al > 0 ? '<div style="font-size:10px;color:var(--text-muted);">Last: ₹' + al + '</div>' : '') + '</td><td class="num">' + dh + '</td></tr>';
+      }).join('');
+    }
+
+    function renderVendorList() {
+      var q = document.getElementById('vendor-search').value.toLowerCase();
+      document.getElementById('vendor-list').innerHTML = cur().vendors.filter(function(v) { return v.name.toLowerCase().indexOf(q) !== -1; }).map(function(v) {
+        var s = getVendorStats(v.id);
+        return '<div class="vendor-item ' + (v.id === selectedVendorId ? 'active' : '') + '" onclick="selectVendor(\'' + v.id + '\')"><div><div class="vendor-name">' + escapeHtml(v.name) + '</div><div class="vendor-cat">' + escapeHtml(v.category) + '</div></div><div style="text-align:right;"><div style="font-weight:700;font-size:13px;color:' + (s.balance > 0 ? 'var(--danger)' : 'var(--success)') + ';">' + fmtINR(s.balance) + '</div><div style="font-size:10px;color:var(--text-muted);">' + (s.balance > 0 ? 'Payable' : 'Settled') + '</div></div></div>';
+      }).join('') || '<div class="empty-state">No vendors found.</div>';
+    }
+    function selectVendor(vid) { selectedVendorId = vid; renderVendorList(); renderVendorStatement(); }
+
+    function renderVendorStatement() {
+      var card = document.getElementById('vendor-statement-card'), v = cur().vendors.find(function(x) { return x.id === selectedVendorId; });
+      if (!v) { card.innerHTML = '<div class="empty-state">Select a vendor from the left panel to view their account ledger.</div>'; return; }
+      var s = getVendorStats(v.id), txs = cur().transactions.filter(function(t) { return t.vendorId === v.id; }).sort(function(a, b) { return a.date.localeCompare(b.date) || a.id.localeCompare(b.id); });
+      var run = s.opening;
+      var openRow = s.opening > 0 ? '<tr><td>-</td><td><b>Opening Balance (Previous Due)</b><div style="font-size:11px;color:var(--text-muted);">Carried forward before ledger start</div></td><td>Previous Due</td><td class="num">-</td><td class="num text-danger">' + fmtINR(s.opening) + '</td><td class="num">' + fmtINR(s.opening) + ' Cr</td><td class="no-print" style="text-align:right;"><button type="button" class="btn-icon edit" onclick="openVendorModal(\'' + v.id + '\')">✏️</button></td></tr>' : '';
+      var rows = txs.map(function(tx) {
+        var isP = tx.type === 'credit_purchase'; run = Math.round((run + (isP ? Number(tx.amount) : -Number(tx.amount))) * 100) / 100;
+        return '<tr><td>' + tx.date + '</td><td><b>' + (isP ? 'Purchase Bill' : 'Payment Made') + '</b>' + (tx.billNo ? ' <span style="color:var(--text-muted)">(#' + escapeHtml(tx.billNo) + ')</span>' : '') + '<div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(summarizeItems(tx)) + '</div></td><td>' + escapeHtml(tx.paymentMode) + '</td><td class="num text-success">' + (!isP ? fmtINR(tx.amount) : '-') + '</td><td class="num text-danger">' + (isP ? fmtINR(tx.amount) : '-') + '</td><td class="num">' + fmtINR(run) + ' ' + (run >= 0 ? 'Cr' : 'Dr') + '</td><td class="no-print" style="text-align:right;white-space:nowrap;"><button type="button" class="btn-icon edit" onclick="openEditTxModal(\'' + tx.id + '\')">✏️</button> <button type="button" class="btn-icon del" onclick="deleteTransaction(\'' + tx.id + '\')">🗑️</button></td></tr>';
+      }).join('');
+      card.innerHTML =
+        '<div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:14px;flex-wrap:wrap;gap:8px;"><div><h3 style="font-size:18px;">' + escapeHtml(v.name) + ' — ' + escapeHtml(cur().name) + '</h3><div style="font-size:12px;color:var(--text-muted);">Category: ' + escapeHtml(v.category) + (v.phone ? ' • Phone: ' + escapeHtml(v.phone) : '') + '</div></div><div class="no-print" style="display:flex;gap:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="openVendorModal(\'' + v.id + '\')">✏️ Set Opening Due</button><button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Ledger</button></div></div>' +
+        '<div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;"><div style="background:var(--surface-alt);padding:12px;border-radius:10px;border:1px solid var(--border);"><div class="kpi-label">Opening Due</div><div style="font-size:17px;font-weight:700;margin-top:4px;color:#fbbf24;">' + fmtINR(s.opening) + '</div></div><div style="background:var(--surface-alt);padding:12px;border-radius:10px;border:1px solid var(--border);"><div class="kpi-label">New Bills (Cr)</div><div style="font-size:17px;font-weight:700;margin-top:4px;">' + fmtINR(s.billed) + '</div></div><div style="background:var(--surface-alt);padding:12px;border-radius:10px;border:1px solid var(--border);"><div class="kpi-label">Total Paid (Dr)</div><div style="font-size:17px;font-weight:700;color:var(--success);margin-top:4px;">' + fmtINR(s.paid) + '</div></div><div style="background:' + (s.balance > 0 ? 'var(--danger-bg)' : 'var(--success-bg)') + ';padding:12px;border-radius:10px;border:1px solid var(--border);"><div class="kpi-label">Net Balance Due</div><div style="font-size:17px;font-weight:700;color:' + (s.balance > 0 ? 'var(--danger)' : 'var(--success)') + ';margin-top:4px;">' + fmtINR(s.balance) + '</div></div></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Particulars</th><th>Mode</th><th class="num">Debit (Paid)</th><th class="num">Credit (Bill)</th><th class="num">Balance</th><th class="no-print" style="text-align:right;">Edit/Del</th></tr></thead><tbody>' + ((openRow + rows) || '<tr><td colspan="7" class="empty-state">No entries or opening balance recorded.</td></tr>') + '</tbody></table></div>';
+    }
+
+    function renderDayBook() {
+      var q = document.getElementById('filter-search').value.toLowerCase(), ft = document.getElementById('filter-type').value, fm = document.getElementById('filter-month').value;
+      var list = cur().transactions.filter(function(tx) {
+        if (ft !== 'all' && tx.type !== ft) return false;
+        if (fm && fm !== 'all' && tx.date.indexOf(fm) !== 0) return false;
+        if (q && (tx.notes + ' ' + tx.billNo + ' ' + summarizeItems(tx) + ' ' + (tx.vendorId ? getVendorName(tx.vendorId) : '')).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).sort(function(a, b) { return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); });
+      document.getElementById('daybook-body').innerHTML = list.map(function(tx) {
+        return '<tr><td>' + tx.date + '</td><td>' + typeBadge(tx.type) + '</td><td><b>' + (tx.vendorId ? escapeHtml(getVendorName(tx.vendorId)) : 'Direct Cash') + '</b></td><td>' + escapeHtml(summarizeItems(tx)) + '</td><td>' + (tx.billNo ? '#' + escapeHtml(tx.billNo) : escapeHtml(tx.paymentMode)) + '</td><td class="num">' + fmtINR(tx.amount) + '</td><td class="no-print" style="text-align:right;white-space:nowrap;"><button type="button" class="btn-icon edit" onclick="openEditTxModal(\'' + tx.id + '\')">✏️</button> <button type="button" class="btn-icon del" onclick="deleteTransaction(\'' + tx.id + '\')">🗑️</button></td></tr>';
+      }).join('') || '<tr><td colspan="7" class="empty-state">No matching entries found.</td></tr>';
+    }
+
+    function renderMasters() {
+      document.getElementById('master-vendors-body').innerHTML = cur().vendors.map(function(v) {
+        return '<tr><td><b>' + escapeHtml(v.name) + '</b></td><td>' + escapeHtml(v.category) + '</td><td class="num" style="color:' + ((v.openingBalance || 0) > 0 ? '#fbbf24' : 'var(--text-muted)') + ';">' + fmtINR(v.openingBalance || 0) + '</td><td style="text-align:right;white-space:nowrap;"><button type="button" class="btn-icon edit" onclick="openVendorModal(\'' + v.id + '\')">✏️</button> <button type="button" class="btn-icon del" onclick="deleteVendor(\'' + v.id + '\')">🗑️</button></td></tr>';
+      }).join('');
+      var q = (document.getElementById('master-item-search').value || '').toLowerCase();
+      var fi = cur().items.filter(function(i) { return i.name.toLowerCase().indexOf(q) !== -1 || i.category.toLowerCase().indexOf(q) !== -1; });
+      document.getElementById('master-item-count').textContent = cur().items.length;
+      document.getElementById('master-items-body').innerHTML = fi.map(function(i) {
+        return '<tr><td><b>' + escapeHtml(i.name) + '</b></td><td>' + escapeHtml(i.category) + '</td><td>' + escapeHtml(i.unit) + '</td><td style="text-align:right;white-space:nowrap;"><button type="button" class="btn-icon edit" onclick="openItemModal(\'' + i.id + '\')">✏️</button> <button type="button" class="btn-icon del" onclick="deleteItemMaster(\'' + i.id + '\')">🗑️</button></td></tr>';
+      }).join('') || '<tr><td colspan="4" class="empty-state">No items found.</td></tr>';
+    }
+
+    function exportCSV() {
+      var rows = [['Outlet','Date','Type','Vendor','Items Breakdown','Bill No','Payment Mode','Total Amount','Notes']];
+      cur().transactions.forEach(function(t) { rows.push([cur().name, t.date, t.type, t.vendorId ? getVendorName(t.vendorId) : 'Direct Cash', summarizeItems(t).replace(/"/g, '""'), t.billNo || '', t.paymentMode || '', t.amount, (t.notes || '').replace(/"/g, '""')]); });
+      var csv = rows.map(function(r) { return r.map(function(c) { return '"' + c + '"'; }).join(','); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' }));
+      a.download = cur().name.replace(/\s+/g, '_') + '_Expenses_' + todayISO() + '.csv'; a.click(); showToast('CSV exported!');
+    }
+    function backupJSON() {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+      a.download = 'TheRasoii_Dakshinam_CloudBackup_' + todayISO() + '.json'; a.click(); showToast('Full backup downloaded!');
+    }
+    function restoreJSON(e) {
+      var f = e.target.files[0]; if (!f) return; var r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          var p = JSON.parse(ev.target.result);
+          if (p.outlets && p.outlets.rasoii && p.outlets.dakshinam && db) {
+            state = p;
+            ['rasoii', 'dakshinam'].forEach(function(oid) {
+              var o = state.outlets[oid];
+              db.collection('outlets').doc(oid).set({ name:o.name, vendors:o.vendors, items:o.items, vendorHistory:o.vendorHistory || {} });
+              (o.transactions || []).forEach(function(tx) { db.collection('outlets').doc(oid).collection('transactions').doc(tx.id).set(tx); });
+            });
+            showToast('Backup restored to Cloud!');
+          } else showToast('Invalid backup file.', true);
+        } catch (err) { showToast('Error reading backup file.', true); }
+      }; r.readAsText(f);
+    }
+
+    document.getElementById('tx-date').value = todayISO();
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    addEntryItemRow('entry-items-container', false);
+
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      auth.onAuthStateChanged(function(user) {
+        if (user) {
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('app-shell').style.display = 'flex';
+          document.getElementById('user-email-lbl').textContent = user.email;
+          startCloudListeners();
+        } else {
+          stopCloudListeners();
+          document.getElementById('app-shell').style.display = 'none';
+          document.getElementById('login-screen').style.display = 'flex';
+          document.getElementById('login-btn').textContent = 'Sign In to Live Dashboard';
+        }
+      });
+    } catch (e) {
+      var le = document.getElementById('login-err');
+      le.style.display = 'block';
+      le.textContent = 'Firebase init failed: ' + e.message;
+    }
+  </script>
+</body>
+</html>
